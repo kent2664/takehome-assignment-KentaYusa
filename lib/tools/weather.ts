@@ -57,16 +57,50 @@ export const weatherTool = tool({
     ]).describe(
       "Weather variables to include. Useful variables: temperature_2m_max, temperature_2m_min, precipitation_sum, windspeed_10m_max, weathercode"
     ),
-    
+
   }),
-  execute: async (params) => {
+  execute: async ({ latitude, longitude, forecast_days, daily }) => {
     // TODO: Implement the weather data fetching logic
     // 1. Build the API URL with query parameters
     // 2. Fetch data from Open-Meteo
     // 3. Return the parsed response
 
-    return {
-      error: "Weather tool not implemented yet. See TODO comments in lib/tools/weather.ts",
-    };
+    try {
+      //define the base URL for the Open-Meteo API
+      const baseUrl = "https://api.open-meteo.com/v1/forecast";
+
+      //destructure the parameters from the function arguments
+      //build the query parameters using URLSearchParams
+      const params = new URLSearchParams({
+        latitude: latitude.toString(),
+        longitude: longitude.toString(),
+        forecast_days: forecast_days.toString(),
+        daily: daily.join(","),
+        timezone: "auto",
+      });
+
+      //construct the full API URL
+      const url = `${baseUrl}?${params.toString()}`;
+
+      const response = await fetch(url);
+
+      //if the response is not ok, return an error object with the status code and message
+      if (!response.ok) {
+        return {
+          error: `Failed to fetch weather data: ${response.status} ${response.statusText}`,
+        };
+      }
+
+      //parse the JSON response and return it
+      const data = await response.json();
+      return data;
+
+    } catch (error) {
+      // error handling for network issues or unexpected errors
+      console.error("Weather tool execution failed:", error);
+      return {
+        error: error instanceof Error ? error.message : "Failed to fetch weather data",
+      };
+    }
   },
 });
