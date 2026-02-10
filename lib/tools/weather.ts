@@ -45,8 +45,19 @@ export const weatherTool = tool({
   parameters: z.object({
     // TODO: Define your parameters here
     // Example:
-    // latitude: z.number().describe("Latitude of the location"),
-    // longitude: z.number().describe("Longitude of the location"),
+    latitude: z.number().describe("Latitude of the location"),
+    longitude: z.number().describe("Longitude of the location"),
+    forecast_days: z.number().min(1).max(7).default(3).describe("Number of days to forecast (1-7)"),
+    daily: z.array(z.string()).optional().default([
+      "temperature_2m_max",
+      "temperature_2m_min",
+      "precipitation_sum",
+      "windspeed_10m_max",
+      "weathercode"
+    ]).describe(
+      "Weather variables to include. Useful variables: temperature_2m_max, temperature_2m_min, precipitation_sum, windspeed_10m_max, weathercode"
+    ),
+    
   }),
   execute: async (params) => {
     // TODO: Implement the weather data fetching logic
