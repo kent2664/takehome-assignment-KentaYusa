@@ -53,16 +53,9 @@ export const analyzeTool = tool({
   description:
     "Execute Python code for data analysis, calculations, or processing. The LLM writes Python code, and this tool runs it and returns the output.",
   parameters: z.object({
-    // TODO: Define your parameters here
-    // Example:
     code: z.string().describe("Python code to execute"),
-
   }),
   execute: async ({ code }) => {
-    // TODO: Implement the Python code execution logic
-    // 1. Extract the code from params
-    // 2. Execute it with python3
-    // 3. Return stdout, stderr, and exit code
     try {
       // Using spawnSync to execute the code with a timeout
       const result = spawnSync("python3", ["-c", code], {

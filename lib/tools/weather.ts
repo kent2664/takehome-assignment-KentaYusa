@@ -43,8 +43,6 @@ export const weatherTool = tool({
   description:
     "Get weather forecast data for a location. Use this when the user asks about weather, temperature, rain, wind, or forecasts for any location.",
   parameters: z.object({
-    // TODO: Define your parameters here
-    // Example:
     latitude: z.number().describe("Latitude of the location"),
     longitude: z.number().describe("Longitude of the location"),
     forecast_days: z.number().min(1).max(7).default(3).describe("Number of days to forecast (1-7)"),
@@ -60,10 +58,6 @@ export const weatherTool = tool({
 
   }),
   execute: async ({ latitude, longitude, forecast_days, daily }) => {
-    // TODO: Implement the weather data fetching logic
-    // 1. Build the API URL with query parameters
-    // 2. Fetch data from Open-Meteo
-    // 3. Return the parsed response
 
     try {
       //define the base URL for the Open-Meteo API
