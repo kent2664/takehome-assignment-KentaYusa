@@ -1,6 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
-
+import { spawnSync } from "child_process";
+import { stdout } from "process";
 /**
  * TODO: Implement the code analysis tool
  *
@@ -54,16 +55,33 @@ export const analyzeTool = tool({
   parameters: z.object({
     // TODO: Define your parameters here
     // Example:
-    // code: z.string().describe("Python code to execute"),
+    code: z.string().describe("Python code to execute"),
+
   }),
-  execute: async (params) => {
+  execute: async ({ code }) => {
     // TODO: Implement the Python code execution logic
     // 1. Extract the code from params
     // 2. Execute it with python3
     // 3. Return stdout, stderr, and exit code
-
-    return {
-      error: "Analysis tool not implemented yet. See TODO comments in lib/tools/analyze.ts",
-    };
-  },
+    try {
+      // Using spawnSync to execute the code with a timeout
+      const result = spawnSync("python3", ["-c", code], {
+        timeout: 10000,
+        encoding: "utf-8",
+      });
+      return {
+        //in case of error, result will have stderr and non-zero status
+        stdout: result.stdout || "",
+        stderr: result.stderr || "",
+        exitCode: result.status ?? (result.error ? 1 : 0),
+      };
+    } catch (error: any) {
+      // Handle execution errors (e.g., timeout, Python not found)
+      return {
+        stdout: "",
+        stderr: `Error executing code: ${error.message}`,
+        exitCode: -1,
+      };
+    }
+  }
 });
